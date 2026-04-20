@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Palet Hesaplayıcı & Metin Oluşturucu</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f3f4f6; }
+        input::-webkit-outer-spin-button,
+        input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+        input[type=number] { -moz-appearance: textfield; }
+        
+        textarea::-webkit-scrollbar { width: 8px; }
+        textarea::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 4px; }
+        textarea::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        textarea::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="p-4 md:p-8 text-gray-800 flex items-start md:items-center justify-center min-h-screen">
+
+    <div class="max-w-6xl w-full bg-white rounded-2xl shadow-xl overflow-hidden">
+        
+        <!-- Header -->
+        <div class="bg-indigo-700 p-5 md:p-6 text-white flex items-center gap-4">
+            <div class="bg-indigo-600 p-3 rounded-xl"><i data-lucide="calculator" class="w-8 h-8 text-indigo-100"></i></div>
+            <div>
+                <h1 class="text-2xl md:text-3xl font-bold mb-1">Palet & Ağırlık Hesaplayıcı</h1>
+                <p class="text-indigo-200 text-sm md:text-base opacity-90">Ölçü ve gramajları girin, sevkiyat şablonunuzu tek tuşla kopyalayın.</p>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-0">
+            
+            <!-- Sol Panel: Girdiler -->
+            <div class="lg:col-span-7 p-6 md:p-8 border-b lg:border-b-0 lg:border-r border-gray-100 space-y-8 bg-gray-50/50">
+                
+                <!-- Ürün ve Ölçü Bilgileri -->
+                <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100">
+                    <h2 class="text-base font-bold text-gray-800 flex items-center gap-2 mb-4">
+                        <i data-lucide="box" class="w-5 h-5 text-indigo-500"></i>
+                        Ürün & Koli Ölçüleri
+                    </h2>
+                    
+                    <div class="mb-4">
+                        <label class="block text-xs font-semibold text-gray-500 mb-1.5 uppercase tracking-wider">Ürün Adı</label>
+                        <input type="text" id="productName" class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-lg focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none transition-all" placeholder="Örn: Taze Fasulye">
+                    </div>
+
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-500 mb-1.5 uppercase tracking-wider">En</label>
+                            <div class="relative">
+                                <input type="number" id="boxWidth" class="w-full pl-3 pr-8 py-2.5 bg-gray-50 border border-gray-200 rounded-lg focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none transition-all" placeholder="31.5" step="0.1">
+                                <div class="absolute inset-y-0 right-0 pr-2.5 flex items-center pointer-events-none"><span class="text-gray-400 text-xs">cm</span></div>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-500 mb-1.5 uppercase tracking-wider">Boy</label>
+                            <div class="relative">
+                                <input type="number" id="boxLength" class="w-full pl-3 pr-8 py-2.5 bg-gray-50 border border-gray-200 rounded-lg focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none transition-all" placeholder="20.5" step="0.1">
+                                <div class="absolute inset-y-0 right-0 pr-2.5 flex items-center pointer-events-none"><span class="text-gray-400 text-xs">cm</span></div>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-500 mb-1.5 uppercase tracking-wider">Yükseklik</label>
+                            <div class="relative">
+                                <input type="number" id="boxHeight" class="w-full pl-3 pr-8 py-2.5 bg-gray-50 border border-gray-200 rounded-lg focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none transition-all" placeholder="21.5" step="0.1">
+                                <div class="absolute inset-y-0 right-0 pr-2.5 flex items-center pointer-events-none"><span class="text-gray-400 text-xs">cm</span></div>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-500 mb-1.5 uppercase tracking-wider tooltip" title="Ahşap palet yüksekliği (14.5cm) dahildir.">Maks. Boy</label>
+                            <div class="relative">
+                                <input type="number" id="maxPalletHeight" class="w-full pl-3 pr-8 py-2.5 bg-gray-50 border border-gray-200 rounded-lg focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none transition-all font-semibold text-indigo-700" value="180">
+                                <div class="absolute inset-y-0 right-0 pr-2.5 flex items-center pointer-events-none"><span class="text-gray-400 text-xs">cm</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- İçerik ve Ağırlık Bilgileri (Eklendi) -->
+                <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100">
+                    <h2 class="text-base font-bold text-gray-800 flex items-center gap-2 mb-4">
+                        <i data-lucide="scale" class="w-5 h-5 text-emerald-500"></i>
+                        İçerik & Gramaj <span class="text-xs font-normal text-gray-400 ml-auto">(Opsiyonel)</span>
+                    </h2>
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-500 mb-1.5 uppercase tracking-wider">Koli İçi Adet</label>
+                            <div class="relative">
+                                <input type="number" id="itemsPerBox" class="w-full pl-3 pr-9 py-2.5 bg-gray-50 border border-gray-200 rounded-lg focus:bg-white focus:ring-2 focus:ring-emerald-500 outline-none transition-all" placeholder="Örn: 12">
+                                <div class="absolute inset-y-0 right-0 pr-2.5 flex items-center pointer-events-none"><span class="text-gray-400 text-xs">adet</span></div>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-500 mb-1.5 uppercase tracking-wider">Birim Ürün</label>
+                            <div class="relative">
+                                <input type="number" id="unitWeight" class="w-full pl-3 pr-8 py-2.5 bg-gray-50 border border-gray-200 rounded-lg focus:bg-white focus:ring-2 focus:ring-emerald-500 outline-none transition-all" placeholder="Örn: 800">
+                                <div class="absolute inset-y-0 right-0 pr-2.5 flex items-center pointer-events-none"><span class="text-gray-400 text-xs">gr</span></div>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-500 mb-1.5 uppercase tracking-wider">Boş Dara</label>
+                            <div class="relative">
+                                <input type="number" id="emptyBoxWeight" class="w-full pl-3 pr-8 py-2.5 bg-gray-50 border border-gray-200 rounded-lg focus:bg-white focus:ring-2 focus:ring-emerald-500 outline-none transition-all" placeholder="Örn: 300">
+                                <div class="absolute inset-y-0 right-0 pr-2.5 flex items-center pointer-events-none"><span class="text-gray-400 text-xs">gr</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <button onclick="calculateAndGenerateText()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-3.5 rounded-xl font-bold text-lg shadow-lg transition-all active:scale-[0.98] flex justify-center items-center gap-2">
+                    <i data-lucide="zap" class="w-5 h-5"></i>
+                    Hesapla ve Şablonu Oluştur
+                </button>
+                
+                <div id="errorMsg" class="hidden bg-red-50 text-red-600 p-3 rounded-lg text-sm flex items-start gap-2 border border-red-100">
+                    <i data-lucide="alert-circle" class="w-5 h-5 flex-shrink-0"></i>
+                    <span>Lütfen En, Boy ve Yükseklik ölçülerini eksiksiz girin.</span>
+                </div>
+            </div>
+
+            <!-- Sağ Panel: Sonuç (Text Area) -->
+            <div class="lg:col-span-5 flex flex-col h-full bg-white relative">
+                
+                <!-- Başlık Kısmı -->
+                <div class="bg-gray-50 border-b border-gray-100 p-4 lg:p-5 flex justify-between items-center h-[72px]">
+                    <h3 class="text-sm font-bold text-gray-700 flex items-center gap-2">
+                        <i data-lucide="file-text" class="w-4 h-4 text-indigo-500"></i>
+                        Metin Şablonu
+                    </h3>
+                    
+                    <button id="copyBtn" onclick="copyText()" class="hidden bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 px-4 py-2 rounded-lg text-sm font-bold transition-colors flex items-center gap-2 shadow-sm">
+                        <i data-lucide="copy" class="w-4 h-4"></i>
+                        <span id="copyBtnText">Kopyala</span>
+                    </button>
+                </div>
+
+                <!-- Metin Alanı -->
+                <div class="p-0 flex-grow relative min-h-[400px]">
+                     <div id="placeholderResult" class="absolute inset-0 flex flex-col items-center justify-center text-gray-400 bg-white z-10 transition-opacity duration-300">
+                        <i data-lucide="clipboard-edit" class="w-16 h-16 mb-4 opacity-30 text-indigo-300"></i>
+                        <p class="font-medium text-gray-500">Şablon burada oluşturulacak.</p>
+                        <p class="text-xs mt-2 text-gray-400 text-center max-w-[200px]">Hesapla butonuna bastığınızda metin kopyalamaya hazır hale gelir.</p>
+                    </div>
+
+                    <textarea id="resultTextarea" class="w-full h-full p-5 resize-none outline-none text-gray-700 font-mono text-sm sm:text-base leading-relaxed bg-white border-0" readonly></textarea>
+                </div>
+                
+                <!-- Alt Bilgi / Uyarı Alanı -->
+                <div id="infoArea" class="hidden bg-indigo-50/50 border-t border-indigo-100 p-4 text-xs text-indigo-800">
+                    <div class="flex items-start gap-2">
+                         <i data-lucide="info" class="w-4 h-4 flex-shrink-0 mt-0.5 text-indigo-500"></i>
+                         <span id="infoMsgText" class="leading-relaxed"></span>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        const PALLET_WIDTH = 80;
+        const PALLET_LENGTH = 120;
+        const PALLET_WOOD_HEIGHT = 14.5;
+
+        function calculateAndGenerateText() {
+            // Ölçü Girdileri
+            const productName = document.getElementById('productName').value.trim() || "(Ürün Adı)";
+            const bwStr = document.getElementById('boxWidth').value;
+            const blStr = document.getElementById('boxLength').value;
+            const bhStr = document.getElementById('boxHeight').value;
+            const maxHStr = document.getElementById('maxPalletHeight').value;
+
+            // Ağırlık Girdileri (Opsiyonel)
+            const itemsPerBox = parseFloat(document.getElementById('itemsPerBox').value) || 0;
+            const unitWeightGr = parseFloat(document.getElementById('unitWeight').value) || 0;
+            const emptyBoxWeightGr = parseFloat(document.getElementById('emptyBoxWeight').value) || 0;
+
+            const bw = parseFloat(bwStr);
+            const bl = parseFloat(blStr);
+            const bh = parseFloat(bhStr);
+            const maxH = parseFloat(maxHStr);
+
+            const errorDiv = document.getElementById('errorMsg');
+            
+            // Validasyon
+            if (!bw || !bl || !bh || !maxH || bw <= 0 || bl <= 0 || bh <= 0 || maxH <= PALLET_WOOD_HEIGHT) {
+                errorDiv.classList.remove('hidden');
+                document.getElementById('placeholderResult').style.opacity = '1';
+                document.getElementById('placeholderResult').style.zIndex = '10';
+                document.getElementById('copyBtn').classList.add('hidden');
+                document.getElementById('infoArea').classList.add('hidden');
+                return;
+            }
+            errorDiv.classList.add('hidden');
+
+            // --- 1. DİZİLİM HESAPLAMALARI ---
+            const w1 = Math.floor(PALLET_WIDTH / bw);
+            const l1 = Math.floor(PALLET_LENGTH / bl);
+            const total1 = w1 * l1;
+
+            const w2 = Math.floor(PALLET_WIDTH / bl);
+            const l2 = Math.floor(PALLET_LENGTH / bw);
+            const total2 = w2 * l2;
+            
+            let maxBoxesPerLayer = Math.max(total1, total2);
+            
+            let mixedA = 0;
+            if (l1 > 0) {
+               let remainingWidthA = PALLET_WIDTH - (w1 * bw);
+               if(remainingWidthA >= bl) { mixedA = total1 + (Math.floor(remainingWidthA / bl) * Math.floor(PALLET_LENGTH / bw)); }
+               else { mixedA = total1; }
+            }
+
+             let mixedB = 0;
+            if (w1 > 0) {
+               let remainingLengthB = PALLET_LENGTH - (l1 * bl);
+               if(remainingLengthB >= bw) { mixedB = total1 + (Math.floor(PALLET_WIDTH / bl) * Math.floor(remainingLengthB / bw)); }
+               else { mixedB = total1; }
+            }
+
+            maxBoxesPerLayer = Math.max(maxBoxesPerLayer, mixedA, mixedB);
+
+            // Kat ve Yükseklik
+            const availableHeight = maxH - PALLET_WOOD_HEIGHT;
+            const layers = Math.floor(availableHeight / bh);
+            const totalBoxes = maxBoxesPerLayer * layers;
+            
+            const actualTotalHeight = (layers * bh) + PALLET_WOOD_HEIGHT;
+            const formattedActualHeight = (actualTotalHeight / 100).toFixed(2);
+            const formattedMaxH = (maxH / 100).toFixed(2);
+
+            // --- 2. AĞIRLIK HESAPLAMALARI ---
+            // Sadece gramaj bilgileri girilmişse hesapla
+            let boxGrossWeightText = "";
+            let palletGrossWeightText = "";
+            
+            if (itemsPerBox > 0 || unitWeightGr > 0 || emptyBoxWeightGr > 0) {
+                // Brüt Koli (Gr) = (Adet * Birim) + Dara
+                const boxGrossWeightGr = (itemsPerBox * unitWeightGr) + emptyBoxWeightGr;
+                // Virgül formatında yazdır (Örn: 10500)
+                boxGrossWeightText = boxGrossWeightGr > 0 ? boxGrossWeightGr.toString() : "";
+                
+                // Ekstra Bilgi: Palet Brüt (Kg) hesaplayıp bilgi kutusuna yazalım
+                const boxGrossWeightKg = boxGrossWeightGr / 1000;
+                const totalPalletWeightKg = (totalBoxes * boxGrossWeightKg) + 25; // 25kg ahşap palet darası
+                palletGrossWeightText = `Palette ${totalBoxes * itemsPerBox} adet ürün bulunmaktadır. Toplam Palet Brüt Ağırlığı: <strong>~${totalPalletWeightKg.toLocaleString('tr-TR', {maximumFractionDigits: 1})} Kg</strong>`;
+            }
+
+
+            // --- 3. METİN ŞABLONU OLUŞTURMA ---
+            const formatNumber = (numStr) => numStr.replace('.', ',');
+
+            const templateText = `${productName}
+ 
+Euro Palet (80cm*120 cm) 1 katındaki koli Adeti: ${maxBoxesPerLayer}
+
+Euro  Palette (80cm*120 cm) Dizili Koli Katı: ${layers}
+
+Euro palet (80cm*120cm) Palette Toplam Koli Adeti: ${totalBoxes}
+
+Palet Yüksekliği (Max ${formattedMaxH} ) ${formattedActualHeight}
+Koli Brüt Ağırlık (Gr): ${boxGrossWeightText}
+Koli En (cm): ${formatNumber(bwStr)} cm
+Koli Boy (CM): ${formatNumber(blStr)} cm
+Koli Yükseklik (cm): ${formatNumber(bhStr)} cm`;
+
+            // Textarea'ya yazdırma
+            document.getElementById('resultTextarea').value = templateText;
+            
+            // Görsel İşlemler
+            document.getElementById('placeholderResult').style.opacity = '0';
+            setTimeout(() => { document.getElementById('placeholderResult').style.zIndex = '-1'; }, 300);
+            
+            document.getElementById('copyBtn').classList.remove('hidden');
+            resetCopyBtn();
+
+            // Alt Bilgi Alanı (Yükseklik Uyarısı veya Toplam Tonaj)
+            const infoArea = document.getElementById('infoArea');
+            const infoMsgText = document.getElementById('infoMsgText');
+            const heightGap = maxH - actualTotalHeight;
+            
+            let infoMessages = [];
+            
+            if (palletGrossWeightText) {
+                infoMessages.push(palletGrossWeightText);
+            }
+            
+            if (heightGap > 2 && layers > 0 && heightGap < bh) {
+                 infoMessages.push(`Koli boyu sebebiyle ${formattedMaxH}m sınırına tam ulaşılamadı. Ulaşılan net boy: <strong>${formattedActualHeight}m</strong>`);
+            }
+
+            if (infoMessages.length > 0) {
+                infoMsgText.innerHTML = infoMessages.join('<br><br>');
+                infoArea.classList.remove('hidden');
+            } else {
+                infoArea.classList.add('hidden');
+            }
+        }
+
+        function copyText() {
+            const textarea = document.getElementById('resultTextarea');
+            const btnText = document.getElementById('copyBtnText');
+            const icon = document.querySelector('#copyBtn i');
+            
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(textarea.value).then(() => {
+                    showCopiedState(btnText, icon);
+                });
+            } else {
+                textarea.select();
+                textarea.setSelectionRange(0, 99999);
+                try {
+                    document.execCommand('copy');
+                    showCopiedState(btnText, icon);
+                } catch (err) {
+                    btnText.innerText = "Hata";
+                }
+                window.getSelection().removeAllRanges();
+            }
+        }
+
+        function showCopiedState(btnText, icon) {
+            const btn = document.getElementById('copyBtn');
+            
+            btn.classList.remove('bg-indigo-50', 'text-indigo-700', 'border-indigo-200');
+            btn.classList.add('bg-emerald-500', 'text-white', 'border-emerald-500');
+            
+            btnText.innerText = "Kopyalandı!";
+            icon.setAttribute('data-lucide', 'check');
+            lucide.createIcons();
+            
+            setTimeout(() => {
+                resetCopyBtn();
+            }, 2500);
+        }
+
+        function resetCopyBtn() {
+            const btn = document.getElementById('copyBtn');
+            const btnText = document.getElementById('copyBtnText');
+            const icon = document.querySelector('#copyBtn i');
+            
+            if(btnText && icon) {
+                btn.classList.add('bg-indigo-50', 'text-indigo-700', 'border-indigo-200');
+                btn.classList.remove('bg-emerald-500', 'text-white', 'border-emerald-500');
+                
+                btnText.innerText = "Kopyala";
+                icon.setAttribute('data-lucide', 'copy');
+                lucide.createIcons();
+            }
+        }
+        
+        document.querySelectorAll('input').forEach(input => {
+            input.addEventListener('keypress', function (e) {
+                if (e.key === 'Enter') { calculateAndGenerateText(); }
+            });
+        });
+    </script>
+</body>
+</html>
