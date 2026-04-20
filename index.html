@@ -81,7 +81,7 @@
                     </div>
                 </div>
 
-                <!-- İçerik ve Ağırlık Bilgileri (Eklendi) -->
+                <!-- İçerik ve Ağırlık Bilgileri -->
                 <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100">
                     <h2 class="text-base font-bold text-gray-800 flex items-center gap-2 mb-4">
                         <i data-lucide="scale" class="w-5 h-5 text-emerald-500"></i>
@@ -98,9 +98,13 @@
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-gray-500 mb-1.5 uppercase tracking-wider">Birim Ürün</label>
-                            <div class="relative">
-                                <input type="number" id="unitWeight" class="w-full pl-3 pr-8 py-2.5 bg-gray-50 border border-gray-200 rounded-lg focus:bg-white focus:ring-2 focus:ring-emerald-500 outline-none transition-all" placeholder="Örn: 800">
-                                <div class="absolute inset-y-0 right-0 pr-2.5 flex items-center pointer-events-none"><span class="text-gray-400 text-xs">gr</span></div>
+                            <div class="flex">
+                                <input type="number" id="unitWeight" class="w-full pl-3 py-2.5 bg-gray-50 border border-gray-200 border-r-0 rounded-l-lg focus:bg-white focus:ring-2 focus:ring-emerald-500 outline-none transition-all" placeholder="Örn: 800">
+                                <select id="unitType" class="bg-gray-100 border border-gray-200 rounded-r-lg px-2 text-xs font-semibold text-gray-600 outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer">
+                                    <option value="gr">gr</option>
+                                    <option value="kg">kg</option>
+                                    <option value="lt">lt</option>
+                                </select>
                             </div>
                         </div>
                         <div>
@@ -113,12 +117,12 @@
                     </div>
                 </div>
 
-                <button onclick="calculateAndGenerateText()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-3.5 rounded-xl font-bold text-lg shadow-lg transition-all active:scale-[0.98] flex justify-center items-center gap-2">
+                <button onclick="calculateAndGenerateText()" id="calcButton" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-3.5 rounded-xl font-bold text-lg shadow-lg transition-all active:scale-[0.98] flex justify-center items-center gap-2">
                     <i data-lucide="zap" class="w-5 h-5"></i>
                     Hesapla ve Şablonu Oluştur
                 </button>
                 
-                <div id="errorMsg" class="hidden bg-red-50 text-red-600 p-3 rounded-lg text-sm flex items-start gap-2 border border-red-100">
+                <div id="errorMsg" class="hidden bg-red-50 text-red-600 p-3 rounded-lg text-sm flex items-start gap-2 border border-red-100 mt-4">
                     <i data-lucide="alert-circle" class="w-5 h-5 flex-shrink-0"></i>
                     <span>Lütfen En, Boy ve Yükseklik ölçülerini eksiksiz girin.</span>
                 </div>
@@ -180,7 +184,8 @@
 
             // Ağırlık Girdileri (Opsiyonel)
             const itemsPerBox = parseFloat(document.getElementById('itemsPerBox').value) || 0;
-            const unitWeightGr = parseFloat(document.getElementById('unitWeight').value) || 0;
+            const unitWeightRaw = parseFloat(document.getElementById('unitWeight').value) || 0;
+            const unitType = document.getElementById('unitType').value;
             const emptyBoxWeightGr = parseFloat(document.getElementById('emptyBoxWeight').value) || 0;
 
             const bw = parseFloat(bwStr);
@@ -238,22 +243,32 @@
             const formattedMaxH = (maxH / 100).toFixed(2);
 
             // --- 2. AĞIRLIK HESAPLAMALARI ---
-            // Sadece gramaj bilgileri girilmişse hesapla
             let boxGrossWeightText = "";
             let palletGrossWeightText = "";
             
-            if (itemsPerBox > 0 || unitWeightGr > 0 || emptyBoxWeightGr > 0) {
-                // Brüt Koli (Gr) = (Adet * Birim) + Dara
-                const boxGrossWeightGr = (itemsPerBox * unitWeightGr) + emptyBoxWeightGr;
-                // Virgül formatında yazdır (Örn: 10500)
-                boxGrossWeightText = boxGrossWeightGr > 0 ? boxGrossWeightGr.toString() : "";
-                
-                // Ekstra Bilgi: Palet Brüt (Kg) hesaplayıp bilgi kutusuna yazalım
-                const boxGrossWeightKg = boxGrossWeightGr / 1000;
-                const totalPalletWeightKg = (totalBoxes * boxGrossWeightKg) + 25; // 25kg ahşap palet darası
-                palletGrossWeightText = `Palette ${totalBoxes * itemsPerBox} adet ürün bulunmaktadır. Toplam Palet Brüt Ağırlığı: <strong>~${totalPalletWeightKg.toLocaleString('tr-TR', {maximumFractionDigits: 1})} Kg</strong>`;
+            // Birim ağırlığını gr cinsine çevir (Litre ve Kg 1000 ile çarpılır)
+            let unitWeightGr = unitWeightRaw;
+            if (unitType === 'kg' || unitType === 'lt') {
+                unitWeightGr = unitWeightRaw * 1000;
             }
-
+            
+            if (itemsPerBox > 0 || unitWeightGr > 0 || emptyBoxWeightGr > 0) {
+                // Brüt Koli (Gr)
+                const boxGrossWeightGr = (itemsPerBox * unitWeightGr) + emptyBoxWeightGr;
+                
+                if (boxGrossWeightGr > 0) {
+                    // Kilograma Çevirme (18000 gr -> 18, 18200 gr -> 18.2)
+                    let boxGrossWeightKg = boxGrossWeightGr / 1000;
+                    
+                    // Küsurat kontrolü: Tam sayıysa .0 yazma, değilse noktadan sonra 2 basamağa kadar al
+                    // toLocaleString ile noktayı virgüle çeviriyoruz (Örn: 18,2)
+                    boxGrossWeightText = boxGrossWeightKg.toLocaleString('tr-TR', { maximumFractionDigits: 2 });
+                    
+                    // Ekstra Bilgi
+                    const totalPalletWeightKg = (totalBoxes * boxGrossWeightKg) + 25; // 25kg ahşap palet darası
+                    palletGrossWeightText = `Palette ${totalBoxes * itemsPerBox} adet ürün bulunmaktadır. Toplam Palet Brüt Ağırlığı: <strong>~${totalPalletWeightKg.toLocaleString('tr-TR', {maximumFractionDigits: 1})} Kg</strong>`;
+                }
+            }
 
             // --- 3. METİN ŞABLONU OLUŞTURMA ---
             const formatNumber = (numStr) => numStr.replace('.', ',');
@@ -267,7 +282,7 @@ Euro  Palette (80cm*120 cm) Dizili Koli Katı: ${layers}
 Euro palet (80cm*120cm) Palette Toplam Koli Adeti: ${totalBoxes}
 
 Palet Yüksekliği (Max ${formattedMaxH} ) ${formattedActualHeight}
-Koli Brüt Ağırlık (Gr): ${boxGrossWeightText}
+Koli Brüt Ağırlık (Kg): ${boxGrossWeightText}
 Koli En (cm): ${formatNumber(bwStr)} cm
 Koli Boy (CM): ${formatNumber(blStr)} cm
 Koli Yükseklik (cm): ${formatNumber(bhStr)} cm`;
@@ -282,7 +297,7 @@ Koli Yükseklik (cm): ${formatNumber(bhStr)} cm`;
             document.getElementById('copyBtn').classList.remove('hidden');
             resetCopyBtn();
 
-            // Alt Bilgi Alanı (Yükseklik Uyarısı veya Toplam Tonaj)
+            // Alt Bilgi Alanı
             const infoArea = document.getElementById('infoArea');
             const infoMsgText = document.getElementById('infoMsgText');
             const heightGap = maxH - actualTotalHeight;
@@ -357,9 +372,23 @@ Koli Yükseklik (cm): ${formatNumber(bhStr)} cm`;
             }
         }
         
-        document.querySelectorAll('input').forEach(input => {
-            input.addEventListener('keypress', function (e) {
-                if (e.key === 'Enter') { calculateAndGenerateText(); }
+        // Enter tuşu ile otomatik sonraki kutuya geçme ve hesaplama mantığı
+        const focusableElements = Array.from(document.querySelectorAll('input:not([readonly]), select'));
+        focusableElements.forEach((element, index) => {
+            element.addEventListener('keypress', function (e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault(); // Varsayılan işlemi (sayfa yenileme vs) durdur
+                    
+                    // Eğer son kutucuk değilse bir sonrakine odaklan
+                    if (index < focusableElements.length - 1) {
+                        focusableElements[index + 1].focus();
+                    } else {
+                        // Eğer son kutucuktaysa (Dara) veya buton üzerindeyse hesapla
+                        calculateAndGenerateText();
+                        // İsteğe bağlı olarak sonucu gösterdikten sonra hesapla butonuna odaklanabiliriz:
+                        document.getElementById('calcButton').focus();
+                    }
+                }
             });
         });
     </script>
